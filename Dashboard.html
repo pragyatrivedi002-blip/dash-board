@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Wealth Dashboard - Pragya Kumari</title>
+    <!-- Chart.js CDN for robust rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts for crisp modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-700: #334155;
+            --slate-900: #0f172a;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --rose-500: #ef4444;
+            --rose-600: #dc2626;
+            --amber-500: #f59e0b;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.03), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            line-height: 1.5;
+        }
+
+        /* App Layout Structure */
+        .wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Component */
+        .sidebar {
+            width: 260px;
+            background-color: var(--slate-900);
+            color: white;
+            padding: 30px 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .sidebar .brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .brand span {
+            color: var(--indigo-600);
+        }
+
+        .nav-item {
+            list-style: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--indigo-600);
+        }
+
+        /* Main Workspace */
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 40px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--slate-200);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .meta-tag {
+            background-color: var(--slate-100);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--slate-700);
+            text-transform: capitalize;
+            border: 1px solid var(--slate-200);
+        }
+
+        /* Metrics Display Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .metric-card .label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--slate-700);
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .metric-card.inflow .value { color: var(--emerald-600); }
+        .metric-card.outflow .value { color: var(--rose-600); }
+
+        .metric-footer {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        /* Analytics 2x2 Grid Layout */
+        .analytics-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .chart-card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--slate-900);
+            border-left: 3px solid var(--indigo-600);
+            padding-left: 10px;
+        }
+
+        .canvas-holder {
+            position: relative;
+            width: 100%;
+            height: 260px;
+        }
+
+        /* Responsive Adaptations */
+        @media (max-width: 1120px) {
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .analytics-container { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .wrapper { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+            .metrics-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <!-- Sidebar Menu Component -->
+        <aside class="sidebar">
+            <div class="brand">Wealth<span>Metrics</span></div>
+            <ul>
+                <li class="nav-item">Core Analytics Workspace</li>
+            </ul>
+        </aside>
+
+        <!-- Main Dashboard Workspace -->
+        <main class="main-content">
+            <header>
+                <div>
+                    <h1>Financial Intelligence Dashboard</h1>
+                    <p style="color: #64748b; font-size: 0.95rem; margin-top: 4px;">Reporting Cycle: 01 March 2026 – 31 May 2026</p>
+                </div>
+                <div class="meta-tag">Account Owner: pragya kumari</div>
+            </header>
+
+            <!-- Operational Financial KPIs Row -->
+            <section class="metrics-grid">
+                <div class="metric-card inflow">
+                    <div class="label">Total Inflow (Received)</div>
+                    <div class="value">₹39,641.00</div>
+                    <div class="metric-footer">Aggregate Inbound Volume</div>
+                </div>
+                <div class="metric-card outflow">
+                    <div class="label">Total Outflow (Sent)</div>
+                    <div class="value">₹39,103.12</div>
+                    <div class="metric-footer">Aggregate Outbound Volume</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Net Cash Surplus</div>
+                    <div class="value" style="color: var(--indigo-600);">+₹537.88</div>
+                    <div class="metric-footer">Free Retained Capital</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Capital Retention</div>
+                    <div class="value" style="color: var(--slate-900);">1.36%</div>
+                    <div class="metric-footer">Net Efficiency Yield</div>
+                </div>
+            </section>
+
+            <!-- 4-Quadrant Visual Analytics Grid -->
+            <section class="analytics-container">
+                <!-- Graph 1: Volume Velocity (Bar Chart) -->
+                <div class="chart-card">
+                    <h3>Volume Velocity Analysis</h3>
+                    <div class="canvas-holder">
+                        <canvas id="velocityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Graph 2: Liquidity Dispersion (Pie Chart) -->
+                <div class="chart-card">
+                    <h3>Liquidity Dispersion Metric</h3>
+                    <div class="canvas-holder">
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Graph 3: Strategic Expense Clusters (Horizontal Bar) -->
+                <div class="chart-card">
+                    <h3>Strategic Expense Allocation</h3>
+                    <div class="canvas-holder">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Graph 4: Net Capital Trajectory (Line Chart) -->
+                <div class="chart-card">
+                    <h3>Net Balance Accumulation Curve</h3>
+                    <div class="canvas-holder">
+                        <canvas id="trajectoryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const inflowValue = 39641.00;
+        const outflowValue = 39103.12;
+        const defaultFontConfig = { family: 'Inter', size: 11, weight: 500 };
+
+        // --- CHART 1: VOLUME VELOCITY (Monthly In vs Out Bar Chart) ---
+        new Chart(document.getElementById('velocityChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['March 2026', 'April 2026', 'May 2026'],
+                datasets: [
+                    { label: 'Inflow (₹)', data: [3524.00, 31480.00, 4637.00], backgroundColor: '#10b981', borderRadius: 4, barThickness: 18 },
+                    { label: 'Outflow (₹)', data: [2426.12, 31345.00, 5332.00], backgroundColor: '#ef4444', borderRadius: 4, barThickness: 18 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: defaultFontConfig } } },
+                scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' }, beginAtZero: true } }
+            }
+        });
+
+        // --- CHART 2: LIQUIDITY DISPERSION (Share of Wallet Pie Chart) ---
+        new Chart(document.getElementById('efficiencyChart').getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: ['Capital Expended', 'Retained Cash Reserves'],
+                datasets: [{ data: [outflowValue, 537.88], backgroundColor: ['rgba(239, 68, 68, 0.85)', 'rgba(79, 70, 229, 0.85)'], borderWidth: 2, borderColor: '#ffffff' }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: defaultFontConfig } } }
+            }
+        });
+
+        // --- CHART 3: EXPENSE ALLOCATION CLUSTERS (Horizontal Bar Chart) ---
+        new Chart(document.getElementById('categoryChart').getContext('2d'), {
+            type: 'bar',
+            indexAxis: 'y',
+            data: {
+                labels: ['Tuition & Institutional', 'Peer-to-Peer Networks', 'E-Commerce & Logistical', 'Daily Consumables/Snacks'],
+                datasets: [{
+                    label: 'Classified Outflows (₹)',
+                    data: [12030.00, 22500.00, 2500.00, 2073.12],
+                    backgroundColor: ['#4f46e5', '#f59e0b', '#3b82f6', '#ec4899'],
+                    borderRadius: 4,
+                    barThickness: 16
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { grid: { color: '#f1f5f9' }, beginAtZero: true }, y: { grid: { display: false } } }
+            }
+        });
+
+        // --- CHART 4: BALANCE ACCUMULATION TRAJECTORY (Line Chart) ---
+        new Chart(document.getElementById('trajectoryChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['Baseline Start', 'End of March', 'End of April', 'End of May'],
+                datasets: [{
+                    label: 'Net Rolling Reserve Balance (₹)',
+                    data: [0, 1097.88, 1232.88, 537.88],
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#4f46e5'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' } } }
+            }
+        });
+    </script>
+</body>
+</html>
